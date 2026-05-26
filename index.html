@@ -1,0 +1,269 @@
+import { useEffect, useRef, useState } from "react";
+import confetti from "canvas-confetti";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function TarjetaVirtualDinamica() {
+  const [opened, setOpened] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [showError, setShowError] = useState(false);
+  const [surpriseStep, setSurpriseStep] = useState(0);
+  const [showFinal, setShowFinal] = useState(false);
+  const [countdown, setCountdown] = useState(10);
+  const [typedText, setTypedText] = useState("");
+  const noButtonRef = useRef(null);
+
+  const finalMessage = `¡Escucha bien, nakama! Las ecuaciones y los exámenes son las cadenas de la Marina y ya es hora de romperlas. El mapa hacia nuestra libertad ya está trazado, pero solo un verdadero pirata con el Haki de observación al máximo sabrá descifrar las coordenadas. Tienes hasta que se ponga el sol para adivinar el destino. Si fallas, te tocará limpiar la cubierta... o pagar la comida. ¿Estás listo?`;
+
+  useEffect(() => {
+    if (showFinal) {
+      let index = 0;
+
+      const typing = setInterval(() => {
+        setTypedText(finalMessage.slice(0, index));
+        index++;
+
+        if (index > finalMessage.length) {
+          clearInterval(typing);
+        }
+      }, 35);
+
+      return () => clearInterval(typing);
+    }
+  }, [showFinal]);
+
+  useEffect(() => {
+    if (showFinal && countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countdown, showFinal]);
+
+  const moveNoButton = () => {
+    if (noButtonRef.current) {
+      const x = Math.random() * 250 - 125;
+      const y = Math.random() * 150 - 75;
+      noButtonRef.current.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  };
+
+  const handleNoClick = () => {
+    setShowError(true);
+    setTimeout(() => setShowError(false), 2500);
+  };
+
+  const handleYes = () => {
+    setAccepted(true);
+
+    confetti({
+      particleCount: 200,
+      spread: 120,
+      origin: { y: 0.6 },
+    });
+  };
+
+  const surpriseMessages = [
+    "Haber dame un momento, deja lo busco 👀",
+    "Ya casi... creo que, umm, ¿sabes qué? no te he contado... es que yo tenía un pollito que se llamaba Otilio 🐥... ah verdad ¡La sorpresa! JAJAJ",
+    "Aquí está... ☁️",
+  ];
+
+  const handleSurprise = () => {
+    if (surpriseStep < 2) {
+      setSurpriseStep(surpriseStep + 1);
+    } else {
+      setShowFinal(true);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-black flex items-center justify-center p-3 md:p-6">
+      {/* Video fondo inicial */}
+      {!accepted && (
+        <video
+          autoPlay
+          loop
+          muted
+          className="absolute inset-0 w-full h-full object-cover opacity-40"
+        >
+          <source src="https://www.w3schools.com/howto/rain.mp4" type="video/mp4" />
+        </video>
+      )}
+
+      {/* Video fondo SI */}
+      {accepted && (
+        <video
+          autoPlay
+          loop
+          muted
+          className="absolute inset-0 w-full h-full object-cover opacity-40"
+        >
+          <source src="https://www.w3schools.com/howto/rain.mp4" type="video/mp4" />
+        </video>
+      )}
+
+      <AnimatePresence>
+        {!opened ? (
+          <motion.div
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="relative z-10"
+          >
+            <div className="bg-[#d2b48c] w-[340px] md:w-[500px] rounded-[40px] shadow-2xl border-[10px] border-[#8b5a2b] p-8 rotate-[-2deg]">
+              <div className="text-center">
+                <h1 className="text-4xl font-extrabold text-[#4b2e16] mb-4">
+                  ☠️ Carta Pirata ☠️
+                </h1>
+
+                <div className="w-20 h-20 bg-red-700 rounded-full mx-auto flex items-center justify-center shadow-xl border-4 border-yellow-300 animate-pulse">
+                  🎀
+                </div>
+
+                <button
+                  onClick={() => setOpened(true)}
+                  className="mt-6 bg-[#4b2e16] text-white px-8 py-3 rounded-full text-xl hover:scale-105 transition"
+                >
+                  Abrir Pergamino
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`relative z-10 max-w-4xl w-full transition-all duration-1000 ${
+              countdown === 0 ? "opacity-0 scale-50 rotate-12" : ""
+            }`}
+          >
+            <div className={`bg-[#f5deb3]/95 backdrop-blur-md border-[12px] border-[#8b5a2b] rounded-[30px] shadow-2xl p-5 md:p-12 font-serif relative overflow-hidden transition-all duration-[3000ms] ${countdown <= 3 ? 'scale-95 opacity-70 rotate-1' : ''}`}>
+              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/old-map.png')] opacity-25 bg-cover animate-pulse"></div>
+
+              <div className="absolute inset-0 bg-gradient-to-br from-yellow-900/10 via-transparent to-black/20 animate-pulse"></div>
+
+              <div className="relative z-10">
+                <motion.h1
+                  initial={{ opacity: 0, y: -60 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.4 }}
+                  className="text-3xl md:text-5xl font-extrabold text-center text-[#4b2e16] mb-8 drop-shadow-2xl"
+                >
+                  🏴‍☠️ Se busca cómplice de evasión académica 🏴‍☠️
+                </motion.h1>
+
+                <div className="space-y-4 text-[#3b2412] text-lg md:text-xl leading-relaxed">
+                  <p>
+                    <strong>Perfil:</strong> Almas sobrevivientes al matadero... digo,
+                    universidad.
+                  </p>
+
+                  <p>
+                    <strong>Requisitos:</strong> Nivel de tolerancia al estrés: Cero.
+                  </p>
+
+                  <p>
+                    <strong>Posible suceso:</strong> Ver "humanos en 3D" en el mundo real
+                    (esos que no vienen con diapositivas de PowerPoint).
+                  </p>
+
+                  <p>
+                    Disposición para explorar lugares nuevos y caminar hasta perder la
+                    sensibilidad en los pies, lejos de cualquier libro o biblioteca.
+                  </p>
+                </div>
+
+                {!accepted && (
+                  <div className="mt-10 flex items-center justify-center gap-8 relative h-32">
+                    <button
+                      onClick={handleYes}
+                      className="bg-green-600 hover:bg-green-700 text-white text-2xl font-bold px-10 py-4 rounded-full shadow-2xl hover:scale-110 transition"
+                    >
+                      SI 😎
+                    </button>
+
+                    <button
+                      ref={noButtonRef}
+                      onMouseEnter={moveNoButton}
+                      onClick={handleNoClick}
+                      className="absolute bg-red-600 text-white text-2xl font-bold px-10 py-4 rounded-full shadow-2xl transition-all duration-300"
+                    >
+                      NO 😶
+                    </button>
+                  </div>
+                )}
+
+                {showError && (
+                  <div className="mt-6 text-center text-red-700 font-bold text-2xl animate-bounce">
+                    ERROR 404: Opción no disponible, intenta de nuevo 🚫
+                  </div>
+                )}
+
+                {accepted && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-10 text-center"
+                  >
+                    <h2 className="text-3xl font-extrabold text-[#4b2e16] mb-6">
+                      🎉 ¡Trato aceptado, nakama! 🎉
+                    </h2>
+
+                    {surpriseStep < 3 && (
+                      <>
+                        <div className="bg-white/60 rounded-3xl p-6 text-xl shadow-xl mb-6">
+                          {surpriseMessages[surpriseStep]}
+                        </div>
+
+                        <button
+                          onClick={handleSurprise}
+                          className="bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-4 rounded-full text-2xl font-bold shadow-2xl hover:scale-105 transition"
+                        >
+                          🎁 Botón sorpresa
+                        </button>
+                      </>
+                    )}
+
+                    {showFinal && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="mt-8"
+                      >
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.4, filter: 'blur(20px)' }}
+                          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                          transition={{ duration: 2 }}
+                          className="relative bg-black/70 text-yellow-100 p-5 md:p-8 rounded-[30px] shadow-2xl text-lg md:text-xl leading-relaxed border-4 border-yellow-400 overflow-hidden"
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+
+                          <div className="relative z-10 whitespace-pre-wrap min-h-[220px]">
+                            ☁️ {typedText}
+                            <span className="animate-pulse">|</span>
+                          </div>
+                        </motion.div>
+
+                        <div className="mt-8 text-center">
+                          <h3 className="text-4xl md:text-6xl font-extrabold text-red-700 animate-bounce drop-shadow-2xl">
+                            ⏳ {countdown}
+                          </h3>
+                          <p className="text-xl mt-3 text-[#4b2e16] font-bold">
+                            El pergamino se destruirá en breve...
+                          </p>
+                        </div>
+
+                        <audio autoPlay loop>
+                          <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg" />
+                        </audio>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
